@@ -38,12 +38,14 @@ body:has(dialog[open]){overflow:hidden}dialog{background:#161715;padding:0;borde
 }
 #updates{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}#updates button{color:#252827;font-weight:600;font-size:14px;line-height:1.4;border-radius:6px;padding:8px 15px;border:1px solid #bec3bf;background:transparent}#updates button[aria-pressed=true],#updates button:hover{color:white;background:#1c211f;border-color:#1c211f}
 @media(max-width:640px){#updates button{font-size:12px;padding:7px 11px}#updates{gap:6px;margin-bottom:10px}}
+/* Keep the bookmark clear of top-right CapCut marks. */
+.save:is([data-save="MIX-F2"],[data-save="MIX-F3"],[data-save="MIX-F7"],[data-save="MIX-F8"],[data-save="MIX-D4"],[data-save="MIX-D6"]){left:7px;right:auto}
 </style></head>
 <body><header><div class="brand"><span class="symbol"><i></i><i></i><i></i></span>Frame Studies</div><div><button id="picks">收藏 0</button><button id="share">分享选片 ↗</button></div></header>
 <main><div class="intro"><h1>镜头与故事<span>.</span></h1><div class="tools"><span id="counter"></span><div class="version" id="gridMode" role="group" aria-label="列表版本"><button data-mode="type" aria-pressed="true">有字</button><button data-mode="clean" aria-pressed="false">无字</button></div></div></div>
-<div id="updates" aria-label="本次更新"></div><nav id="filters" aria-label="按卖点筛选"></nav><div class="bar"><select id="group" aria-label="系列"><option value="">全部系列</option></select><select id="model" aria-label="生成模型"><option value="">全部模型</option></select><button id="reset">重置筛选</button></div>
+<div id="updates" aria-label="作品合集"></div><nav id="filters" aria-label="按卖点筛选"></nav><div class="bar"><select id="group" aria-label="系列"><option value="">全部系列</option></select><select id="model" aria-label="生成模型"><option value="">全部模型</option></select><button id="reset">重置筛选</button></div>
 <div id="cards"></div><div id="empty" hidden>当前筛选没有图片。点击右上角书签图标可以收藏。</div></main>
 <footer><span>标签为创意表达方向。收藏保存在当前浏览器。</span><button onclick="window.scrollTo(0,0)">回到顶部 ↑</button></footer>
 <dialog id="viewer" aria-labelledby="title"><div class="stage"><div class="canvas"><button class="prev" aria-label="上一张">‹</button><img id="large" alt=""><button class="next" aria-label="下一张">›</button></div>
 <aside><button aria-label="关闭" id="close">×</button><code id="num"></code><h2 id="title"></h2><div class="version" id="largeMode" role="group" aria-label="大图版本"><button data-mode="type" aria-pressed="true">有字</button><button data-mode="clean" aria-pressed="false">无字</button></div><div id="points"></div><p id="detail"></p><div id="meta"></div><div class="actions"><a id="download" download>下载原图</a><a id="open" target="_blank" rel="noopener">原图 ↗</a><button id="star">收藏</button><button id="one">复制链接</button></div></aside></div></dialog>
-<div id="msg" role="status" hidden></div><script src="catalog.js"></script><script src="notes.js"></script><script src="director.js?v=arc48f"></script><script src="app.js?v=arc48f"></script></body></html>
+<div id="msg" role="status" hidden></div><script src="catalog.js"></script><script src="notes.js"></script><script src="director.js?v=arc48f"></script><script src="collage.js?v=mix16"></script><script src="app.js?v=mix16"></script></body></html>
