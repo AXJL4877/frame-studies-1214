@@ -6,19 +6,28 @@ const query=new URLSearchParams(location.search);
 let shared=new Set((query.get('s')||'').split(',').filter(id=>byId.has(id)));
 let mode=query.get('view')==='clean'?'clean':'type';
 if(!shared.size && query.get('set')==='director' && (!location.hash||byId.get(location.hash.slice(1))?.typeUrl))chosen='导演思维';
+const collections={arc:'本次更新',select:'主选',more:'候选'};
+let collection=collections[query.get('set')]?query.get('set'):'';
+if(shared.size)collection='';
+const matches=(f,c)=>!c || (f.id.startsWith('ARC-')&&(c==='arc'||(c==='select')===f.pick));
+if(location.hash && byId.has(location.hash.slice(1)) && !matches(byId.get(location.hash.slice(1)),collection))collection='';
 const titled=f=>mode==='type'&&!!f.typeUrl;
 const asset=f=>titled(f)?f.typeUrl:f.url;
 const thumb=f=>'sm/'+f.id.toLowerCase()+(titled(f)?'-type':'')+'.webp';
 const variant=f=>f.typeUrl?(titled(f)?'有字':'无字'):'';
 const base=location.origin+location.pathname;
-const tags=['全部','导演思维','镜头设计','主动分镜','角色互动','情节推进','视听表达','大动态','细腻表演','首尾帧','短提示成片','45 秒叙事'];
+const tags=['全部','导演思维','AIGC','镜头设计','主动分镜','角色互动','情节推进','视听表达','大动态','细腻表演','首尾帧','短提示成片','45 秒叙事'];
 const mark='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-4-7 4z"/></svg>';
 for(let [id,field] of [['group','g'],['model','m']]){
  const el=$('#'+id);
  for(let v of new Set(frames.map(f=>f[field])))el.add(new Option(v,v));
  el.onchange=render;
 }
-tags.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.value=i?t:'';b.onclick=()=>{chosen=b.value;render();history.replaceState(null,'',url())};$('#filters').append(b)});
+tags.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.value=i?t:'';b.onclick=()=>{chosen=b.value;collection="";shared.clear();$("#group").value="";$("#model").value="";render();history.replaceState(null,'',url())};$('#filters').append(b)});
+for (const [k,v] of Object.entries(collections)){
+ const b=document.createElement('button'); b.textContent=v+' '+arcShots.filter(f=>matches(f,k)).length;
+ b.value=k;b.onclick=()=>{collection=k;chosen='';picks=false;shared.clear();$('#group').value=$('#model').value='';render();history.replaceState(null,'',url())};$('#updates').append(b)
+}
 function syncMode(){
  $('#gridMode').hidden=!visible.some(f=>f.typeUrl);
  $('#largeMode').hidden=!current?.typeUrl;
@@ -36,12 +45,13 @@ for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
 };
 function render(){
  const g=$('#group').value,m=$('#model').value;
- visible=frames.filter(f=>(!shared.size||shared.has(f.id))&&(!picks||saved.has(f.id))&&(!chosen||f.tags.includes(chosen))&&(!g||g===f.g)&&(!m||m===f.m));
+ visible=frames.filter(f=>matches(f,collection)&&(!shared.size||shared.has(f.id))&&(!picks||saved.has(f.id))&&(!chosen||f.tags.includes(chosen))&&(!g||g===f.g)&&(!m||m===f.m));
  syncMode();
- $('h1').innerHTML=(chosen==='导演思维'?'导演思维':'镜头与故事')+'<span>.</span>';
+ $('h1').innerHTML=(collection||chosen==='导演思维'?'导演思维':'镜头与故事')+'<span>.</span>';
  $('#counter').textContent=(shared.size?'分享选片 · ':'')+visible.length+' / '+frames.length;
  $('#reset').textContent=shared.size?'查看全集':'重置筛选';
- for(let b of $('#filters').children)b.setAttribute('aria-pressed',b.value===chosen);
+ for(let b of $('#filters').children)b.setAttribute('aria-pressed',!collection&&b.value===chosen);
+ for(let b of $('#updates').children)b.setAttribute('aria-pressed',b.value===collection);
  $('#picks').textContent='收藏 '+saved.size;$('#picks').classList.toggle('on',picks);
  $('#empty').hidden=!!visible.length;
  cards.innerHTML=visible.map((f,i)=>'<article><button class="art" data-show="'+f.id+'"><span class="photo"><img loading="'+(i<8?'eager':'lazy')+'" src="'+thumb(f)+'" alt="'+f.t+' '+f.id+' '+variant(f)+'"></span><span class="cap"><b>'+f.t+'</b><code>'+f.id+'</code></span><span class="tags">'+(f.action?[f.action,...f.tags]:f.tags).join('<i>·</i>')+'</span></button><button class="save '+(saved.has(f.id)?'on':'')+'" aria-label="收藏 '+f.id+'" aria-pressed="'+saved.has(f.id)+'" data-save="'+f.id+'">'+mark+'</button></article>').join('');
@@ -49,6 +59,7 @@ function render(){
 function url(id,ids=shared,series=chosen){
  const q=['view='+mode];
  if(ids.size)q.push('s='+[...ids].join(','));
+ else if(collection&&series===chosen)q.push('set='+collection);
  else if(series==='导演思维')q.push('set=director');
  return base+'?'+q.join('&')+(id?'#'+id:'');
 }
@@ -81,8 +92,8 @@ function toggle(id){
 }
 cards.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.show)preview(byId.get(b.dataset.show));else toggle(b.dataset.save)};
 $('#star').onclick=()=>toggle(current.id);
-let beforePicks='';$('#picks').onclick=()=>{picks=!picks;if(picks){beforePicks=chosen;chosen=''}else chosen=beforePicks;render()};
-$('#reset').onclick=()=>{beforePicks='';chosen='';picks=false;shared.clear();$('#model').value=$('#group').value='';history.replaceState(null,'',url());render()};
+let beforeCollection='',beforePicks='';$('#picks').onclick=()=>{picks=!picks;if(picks){beforePicks=chosen;beforeCollection=collection;collection='';chosen=''}else {chosen=beforePicks;collection=beforeCollection}render()};
+$('#reset').onclick=()=>{collection='';beforePicks='';chosen='';picks=false;shared.clear();$('#model').value=$('#group').value='';history.replaceState(null,'',url());render()};
 $('#close').onclick=()=>viewer.close();
 viewer.onclose=()=>{current=null;history.replaceState(null,'',url());msg.hidden=true};
 $('.prev').onclick=()=>step(-1);$('.next').onclick=()=>step(1);
