@@ -4,32 +4,71 @@ let saved=new Set(),chosen='',picks=false,visible=[],current=null,timer;
 try{saved=new Set(JSON.parse(localStorage.getItem(key)||'[]').filter(id=>byId.has(id)))}catch{}
 const query=new URLSearchParams(location.search);
 let shared=new Set((query.get('s')||'').split(',').filter(id=>byId.has(id)));
+let mode=query.get('view')==='clean'?'clean':'type';
+if(!shared.size && query.get('set')==='director' && (!location.hash||byId.get(location.hash.slice(1))?.typeUrl))chosen='导演思维';
+const titled=f=>mode==='type'&&!!f.typeUrl;
+const asset=f=>titled(f)?f.typeUrl:f.url;
+const thumb=f=>'sm/'+f.id.toLowerCase()+(titled(f)?'-type':'')+'.webp';
+const variant=f=>f.typeUrl?(titled(f)?'有字':'无字'):'';
 const base=location.origin+location.pathname;
-const tags=['全部','镜头设计','主动分镜','角色互动','情节推进','视听表达','大动态','细腻表演','首尾帧','短提示成片','45 秒叙事'];
+const tags=['全部','导演思维','镜头设计','主动分镜','角色互动','情节推进','视听表达','大动态','细腻表演','首尾帧','短提示成片','45 秒叙事'];
 const mark='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-4-7 4z"/></svg>';
 for(let [id,field] of [['group','g'],['model','m']]){
  const el=$('#'+id);
  for(let v of new Set(frames.map(f=>f[field])))el.add(new Option(v,v));
  el.onchange=render;
 }
-tags.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.value=i?t:'';b.onclick=()=>{chosen=b.value;render()};$('#filters').append(b)});
+tags.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.value=i?t:'';b.onclick=()=>{chosen=b.value;render();history.replaceState(null,'',url())};$('#filters').append(b)});
+function syncMode(){
+ $('#gridMode').hidden=!visible.some(f=>f.typeUrl);
+ $('#largeMode').hidden=!current?.typeUrl;
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
+ mode=b.dataset.mode;
+ for(const node of cards.querySelectorAll('[data-show]')){
+  const f=byId.get(node.dataset.show);
+  if(!f.typeUrl)continue;
+  const img=node.querySelector('img');img.src=thumb(f);img.alt=f.t+' '+f.id+' '+variant(f);
+ }
+ syncMode();
+ if(viewer.open)preview(current);else history.replaceState(null,'',url());
+};
 function render(){
  const g=$('#group').value,m=$('#model').value;
  visible=frames.filter(f=>(!shared.size||shared.has(f.id))&&(!picks||saved.has(f.id))&&(!chosen||f.tags.includes(chosen))&&(!g||g===f.g)&&(!m||m===f.m));
+ syncMode();
+ $('h1').innerHTML=(chosen==='导演思维'?'导演思维':'镜头与故事')+'<span>.</span>';
  $('#counter').textContent=(shared.size?'分享选片 · ':'')+visible.length+' / '+frames.length;
  $('#reset').textContent=shared.size?'查看全集':'重置筛选';
  for(let b of $('#filters').children)b.setAttribute('aria-pressed',b.value===chosen);
  $('#picks').textContent='收藏 '+saved.size;$('#picks').classList.toggle('on',picks);
  $('#empty').hidden=!!visible.length;
- cards.innerHTML=visible.map((f,i)=>'<article><button class="art" data-show="'+f.id+'"><span class="photo"><img loading="'+(i<6?'eager':'lazy')+'" src="sm/'+f.id.toLowerCase()+'.webp" alt="'+f.t+' '+f.id+'"></span><span class="cap"><b>'+f.t+'</b><code>'+f.id+'</code></span><span class="tags">'+f.tags.join('<i>·</i>')+'</span></button><button class="save '+(saved.has(f.id)?'on':'')+'" aria-label="收藏 '+f.id+'" aria-pressed="'+saved.has(f.id)+'" data-save="'+f.id+'">'+mark+'</button></article>').join('');
+ cards.innerHTML=visible.map((f,i)=>'<article><button class="art" data-show="'+f.id+'"><span class="photo"><img loading="'+(i<8?'eager':'lazy')+'" src="'+thumb(f)+'" alt="'+f.t+' '+f.id+' '+variant(f)+'"></span><span class="cap"><b>'+f.t+'</b><code>'+f.id+'</code></span><span class="tags">'+(f.action?[f.action,...f.tags]:f.tags).join('<i>·</i>')+'</span></button><button class="save '+(saved.has(f.id)?'on':'')+'" aria-label="收藏 '+f.id+'" aria-pressed="'+saved.has(f.id)+'" data-save="'+f.id+'">'+mark+'</button></article>').join('');
 }
-function url(id){return base+(shared.size?'?s='+[...shared].join(','):'')+(id?'#'+id:'')}
+function url(id,ids=shared,series=chosen){
+ const q=['view='+mode];
+ if(ids.size)q.push('s='+[...ids].join(','));
+ else if(series==='导演思维')q.push('set=director');
+ return base+'?'+q.join('&')+(id?'#'+id:'');
+}
 function preview(f){
  if(!f)return;current=f;let idx=visible.indexOf(f);
- $('#large').src=f.url;$('#large').alt=f.t;$('#num').textContent=f.id+'   /   '+f.g+(idx>=0?'     '+(idx+1)+' / '+visible.length:'');
- $('#title').textContent=f.t;$('#points').textContent=f.tags.join('  ·  ');$('#detail').textContent=f.desc;
- $('#meta').textContent=f.m+'   ·   '+f.w+' × '+f.h;
- $('#download').href=$('#open').href=f.url;$('#download').download=f.id+'-'+f.t+'.'+f.url.split('.').pop();
+ syncMode();
+ const path=asset(f),version=variant(f);
+ const large=$('#large');
+ if(large.getAttribute('src')!==path){
+  large.style.opacity='0';
+  large.onload=()=>{large.style.opacity='1'};
+  large.onerror=()=>{large.style.opacity='1';say('图片加载失败，请刷新后重试')};
+  large.src=path;
+ }
+ large.alt=f.t+' '+version;$('#num').textContent=f.id+'   /   '+f.g+(idx>=0?'     '+(idx+1)+' / '+visible.length:'');
+ $('#title').textContent=f.t;$('#points').textContent=(f.action?[f.action,...f.tags]:f.tags).join('  ·  ');$('#detail').textContent=f.desc;
+ $('#meta').textContent=(version?version+'版   ·   ':'')+f.m+'   ·   '+f.w+' × '+f.h;
+ $('#download').href=$('#open').href=path;
+ $('#download').textContent=version?'下载'+version+'版':'下载原图';
+ $('#download').download=f.id+'-'+f.t+(version?'-'+version:'')+'.'+path.split('.').pop();
  $('#star').textContent=saved.has(f.id)?'已收藏':'收藏';$('#star').classList.toggle('on',saved.has(f.id));
  if(!viewer.open)viewer.showModal();
  history.replaceState(null,'',url(f.id));
@@ -42,8 +81,8 @@ function toggle(id){
 }
 cards.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.show)preview(byId.get(b.dataset.show));else toggle(b.dataset.save)};
 $('#star').onclick=()=>toggle(current.id);
-$('#picks').onclick=()=>{picks=!picks;render()};
-$('#reset').onclick=()=>{chosen='';picks=false;shared.clear();$('#model').value=$('#group').value='';history.replaceState(null,'',base);render()};
+let beforePicks='';$('#picks').onclick=()=>{picks=!picks;if(picks){beforePicks=chosen;chosen=''}else chosen=beforePicks;render()};
+$('#reset').onclick=()=>{beforePicks='';chosen='';picks=false;shared.clear();$('#model').value=$('#group').value='';history.replaceState(null,'',url());render()};
 $('#close').onclick=()=>viewer.close();
 viewer.onclose=()=>{current=null;history.replaceState(null,'',url());msg.hidden=true};
 $('.prev').onclick=()=>step(-1);$('.next').onclick=()=>step(1);
@@ -53,7 +92,7 @@ $('.canvas').ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY};
 $('.canvas').ontouchend=e=>{let dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.6)step(dx<0?1:-1)};
 function say(t){clearTimeout(timer);(viewer.open?viewer:document.body).append(msg);msg.textContent=t;msg.hidden=false;timer=setTimeout(()=>msg.hidden=true,2600)}
 async function copy(link,txt){try{await navigator.clipboard.writeText(link);say(txt)}catch{window.prompt('复制链接',link)}}
-$('#one').onclick=()=>copy(base+'#'+current.id,'已复制单张链接');
-$('#share').onclick=()=>{const ids=saved.size&&!picks?[...saved]:visible.map(f=>f.id);if(!ids.length)return say('请先选择图片');const all=ids.length===frames.length;copy(base+(all?'':'?s='+ids.join(',')),all?'已复制全集链接':'已复制 '+ids.length+' 张选片链接')};
+$('#one').onclick=()=>copy(url(current.id,new Set(),''),'已复制单张链接');
+$('#share').onclick=()=>{const ids=saved.size&&!picks?[...saved]:visible.map(f=>f.id);if(!ids.length)return say('请先选择图片');const all=ids.length===frames.length;copy(url(null,new Set(all?[]:ids),''),all?'已复制全集链接':'已复制 '+ids.length+' 张选片链接')};
 render();if(location.hash)preview(byId.get(location.hash.slice(1)));
 window.onhashchange=()=>{let f=byId.get(location.hash.slice(1));if(f)preview(f);else if(viewer.open)viewer.close()};

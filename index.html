@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Frame Studies · 镜头与故事</title>
-<meta name="robots" content="noindex,nofollow"><meta name="description" content="从镜头设计到角色互动，按创意方向浏览动画与海报底图。">
-<meta property="og:title" content="Frame Studies · 镜头与故事"><meta property="og:image" content="https://axjl4877.github.io/frame-studies-1214/sm/a-m6c.webp">
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="四位数字人，八种导演视角。切换有字海报和无字底图，按创意方向浏览、收藏和分享。">
+<meta property="og:title" content="Frame Studies · 镜头与故事"><meta property="og:image" content="https://axjl4877.github.io/frame-studies-1214/sm/dir-01-type.webp">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#1e201e;font-family:Arial,"PingFang SC","Microsoft Yahei",sans-serif}button,select,a{cursor:pointer;font:inherit;color:inherit;text-decoration:none}button{background:none;border:0;padding:0}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #009b96;outline-offset:4px}
 main,header,footer{margin:auto;width:94%;max-width:1920px}header,header>div,nav,.bar,.cap,.actions,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:24px 0;border-bottom:1px solid #cdcec6}.brand{font-size:18px;font-weight:900;letter-spacing:-.8px}.symbol{display:flex;gap:3px;transform:skew(-17deg);margin:0 4px}.symbol i{width:7px;height:21px;background:#ee4726}.symbol i:nth-child(2){height:16px}
@@ -14,12 +14,34 @@ body:has(dialog[open]){overflow:hidden}dialog{background:#161715;padding:0;borde
 @media(max-width:1200px){#cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:900px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}.stage{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}aside{padding:16px 5% 24px;gap:9px;max-height:44dvh;justify-content:flex-start}aside h2{font-size:22px}#detail{font-size:14px;line-height:1.55}.actions{gap:6px}.actions button,.actions a{padding:7px 11px;font-size:13px}}
 @media(max-width:640px){main,header,footer{width:92%}header{padding:14px 0}header>div{gap:5px}header button{font-size:12px;padding:8px 10px}.symbol i{width:5px;height:17px}.brand{font-size:15px}.intro{padding:28px 0 20px}#counter{font-size:12px}#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px}.cap b{font-size:14px}.cap code{font-size:10px}.tags{font-size:12px}.cap{margin:8px 0 3px}.bar{gap:8px}.bar select{max-width:39%;font-size:13px}.canvas button{width:34px;height:34px}.prev{left:6px}.next{right:6px}.save{top:6px;right:6px;width:28px;height:28px}.actions{gap:5px}.actions button,.actions a{padding:7px 9px}}
+
+#cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tools,.version{display:flex;align-items:center;gap:18px}.version{gap:2px;background:#e5e4dc;border-radius:24px;padding:4px;flex-shrink:0}
+.version[hidden]{display:none}.version button{padding:9px 22px;font-size:15px;font-weight:600;border-radius:22px;line-height:1.2}
+.version button[aria-pressed=true]{color:white;background:#1c211f}.version button[aria-pressed=false]:hover{background:#babbaa48}
+#largeMode{background:#303330;align-self:flex-start}
+#largeMode button[aria-pressed=true]{color:#151717;background:#faf8ed}
+#largeMode button{padding:8px 22px;font-size:14px}
+.intro{padding:30px 0 22px;align-items:center}h1{font-size:clamp(32px,3.9vw,68px)}
+.cap b{line-height:1.35}.cap code{white-space:nowrap}.photo{border-radius:2px}.save{backdrop-filter:blur(4px)}
+#large{transition:opacity .16s}.art:hover img{transform:none}
+@media(max-width:980px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tools{flex-direction:column-reverse;align-items:flex-end;gap:5px}.intro{padding:18px 0 15px}.version button{padding:8px 14px;font-size:14px}#counter{font-size:11px}h1{font-size:clamp(24px,7vw,38px)}.cap b{font-size:13px}.cap code{font-size:10px}.bar select{max-width:36%;padding-right:4px}nav button{padding:8px 11px}.bar{margin-bottom:14px}.tags{font-size:11px}}
+@media(max-width:900px){aside{padding:12px 5% max(16px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 8px;max-height:46dvh}aside>*{grid-column:1/-1}aside h2{grid-column:1}#largeMode{grid-area:2/2}#largeMode button{padding:8px 15px}aside code{font-size:11px}#detail{font-size:13px}#points,#meta{font-size:12px}}
+@media(max-height:620px) and (orientation:landscape){.stage{grid-template-columns:minmax(0,1fr) 42%;grid-template-rows:100dvh}aside{max-height:100dvh;padding-top:52px;display:flex;align-items:stretch;justify-content:flex-start}}
+
+@media(max-width:900px) and (orientation:portrait){
+ .canvas img{top:0;height:calc(100% - 43px)}
+ .canvas .prev,.canvas .next{bottom:4px;width:36px;height:36px;line-height:1}
+ .canvas .prev{left:calc(50% - 48px)}.canvas .next{right:calc(50% - 48px)}
+ #close{width:34px;height:34px;right:7px;top:7px;line-height:1}
+}
 </style></head>
 <body><header><div class="brand"><span class="symbol"><i></i><i></i><i></i></span>Frame Studies</div><div><button id="picks">收藏 0</button><button id="share">分享选片 ↗</button></div></header>
-<main><div class="intro"><h1>镜头与故事<span>.</span></h1><span id="counter"></span></div>
+<main><div class="intro"><h1>镜头与故事<span>.</span></h1><div class="tools"><span id="counter"></span><div class="version" id="gridMode" role="group" aria-label="列表版本"><button data-mode="type" aria-pressed="true">有字</button><button data-mode="clean" aria-pressed="false">无字</button></div></div></div>
 <nav id="filters" aria-label="按卖点筛选"></nav><div class="bar"><select id="group" aria-label="系列"><option value="">全部系列</option></select><select id="model" aria-label="生成模型"><option value="">全部模型</option></select><button id="reset">重置筛选</button></div>
 <div id="cards"></div><div id="empty" hidden>当前筛选没有图片。点击右上角书签图标可以收藏。</div></main>
 <footer><span>标签为创意表达方向。收藏保存在当前浏览器。</span><button onclick="window.scrollTo(0,0)">回到顶部 ↑</button></footer>
 <dialog id="viewer" aria-labelledby="title"><div class="stage"><div class="canvas"><button class="prev" aria-label="上一张">‹</button><img id="large" alt=""><button class="next" aria-label="下一张">›</button></div>
-<aside><button aria-label="关闭" id="close">×</button><code id="num"></code><h2 id="title"></h2><div id="points"></div><p id="detail"></p><div id="meta"></div><div class="actions"><a id="download" download>下载原图</a><a id="open" target="_blank" rel="noopener">原图 ↗</a><button id="star">收藏</button><button id="one">复制链接</button></div></aside></div></dialog>
-<div id="msg" role="status" hidden></div><script src="catalog.js"></script><script src="notes.js"></script><script src="app.js"></script></body></html>
+<aside><button aria-label="关闭" id="close">×</button><code id="num"></code><h2 id="title"></h2><div class="version" id="largeMode" role="group" aria-label="大图版本"><button data-mode="type" aria-pressed="true">有字</button><button data-mode="clean" aria-pressed="false">无字</button></div><div id="points"></div><p id="detail"></p><div id="meta"></div><div class="actions"><a id="download" download>下载原图</a><a id="open" target="_blank" rel="noopener">原图 ↗</a><button id="star">收藏</button><button id="one">复制链接</button></div></aside></div></dialog>
+<div id="msg" role="status" hidden></div><script src="catalog.js"></script><script src="notes.js"></script><script src="director.js?v=8c"></script><script src="app.js?v=8c"></script></body></html>
