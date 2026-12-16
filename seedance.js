@@ -27,5 +27,9 @@
     if(i===1)return {id,t:'侧脸冰霜',action,desc:'指尖贴着数字的起笔处，细碎的白霜在雾玻璃上勾出 2.6 的轮廓。',typeUrl,imageKey,g:'雾窗 · '+stage,tags:[stage],m,w,h,url:'img/'+imageKey+'.'+ext};
     return {id,t,action,desc,typeUrl,g:'雾窗 · '+stage,tags:[stage],m,w,h,url:'img/'+id.toLowerCase()+'.'+ext};
   });
+  // Keep the water and frost finishes adjacent, with independent saved selections.
+  const [t,action,desc]=scenes[1];
+  photos.splice(2,0,{...photos[1],id:'SD-17',t,action,desc,imageKey:'sd-02',
+    url:'img/sd-02.png',typeUrl:'img/sd-02-type.png'});
   frames.unshift(...photos);
 }
