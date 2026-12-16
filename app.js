@@ -17,10 +17,12 @@ function matches(f,c){
  return f.id.startsWith('ARC-')&&(c==='arc'||(c==='select')===f.pick);
 }
 if(location.hash && byId.has(location.hash.slice(1)) && !matches(byId.get(location.hash.slice(1)),collection))collection='';
+if(collection==='seedance' && location.hash && !byId.get(location.hash.slice(1))?.typeUrl)mode='clean';
 const titled=f=>mode==='type'&&!!f.typeUrl;
 const asset=f=>titled(f)?f.typeUrl:f.url;
 const thumb=f=>'sm/'+f.id.toLowerCase()+(titled(f)?'-type':'')+'.webp';
 const variant=f=>f.typeUrl?(titled(f)?'有字':'无字'):'';
+const labels=f=>f.id.startsWith('SD-')?[f.action, f.typeUrl?(titled(f)?'有字海报':'无字底图'):f.tags[0]+' · 仅无字']:(f.action?[f.action,...f.tags]:f.tags);
 const base=location.origin+location.pathname;
 const tags=['全部','导演思维','AIGC','镜头设计','主动分镜','角色互动','情节推进','视听表达','大动态','细腻表演','首尾帧','短提示成片','45 秒叙事'];
 const mark='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-4-7 4z"/></svg>';
@@ -41,18 +43,22 @@ function syncMode(){
 }
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
  mode=b.dataset.mode;
- for(const node of cards.querySelectorAll('[data-show]')){
-  const f=byId.get(node.dataset.show);
-  if(!f.typeUrl)continue;
-  const img=node.querySelector('img');img.src=thumb(f);img.alt=f.t+' '+f.id+' '+variant(f);
- }
- syncMode();
+ render();
  if(viewer.open)preview(current);else history.replaceState(null,'',url());
 };
 function render(){
  const g=$('#group').value,m=$('#model').value;
  visible=frames.filter(f=>matches(f,collection)&&(!shared.size||shared.has(f.id))&&(!picks||saved.has(f.id))&&(!chosen||f.tags.includes(chosen))&&(!g||g===f.g)&&(!m||m===f.m));
+ const seedance=collection==='seedance';
+ const cleanCount=visible.length;
+ const paired=seedance?visible.filter(f=>f.typeUrl):[];
+ if(seedance && visible.length && !paired.length)mode='clean';
+ if(seedance && mode==='type')visible=paired;
  syncMode();
+ for(const btn of $('#gridMode').querySelectorAll('[data-mode]')){
+  const type=btn.dataset.mode==='type';
+  btn.textContent=(type?'有字':'无字')+(seedance?' '+(type?paired.length:cleanCount):'');
+ }
  cards.classList.toggle('landscape',visible.length>0&&visible.every(f=>f.w>f.h));
  $('h1').innerHTML=(collection==='seedance'?'Seedance 2.6':collection==='material'?'材质拼贴':collagePrefixes[collection]?'KLING 4.5 拼贴':collection||chosen==='导演思维'?'导演思维':'镜头与故事')+'<span>.</span>';
  $('#counter').textContent=(shared.size?'分享选片 · ':'')+visible.length+' / '+frames.length;
@@ -61,11 +67,12 @@ function render(){
  for(let b of $('#updates').children)b.setAttribute('aria-pressed',b.value===collection);
  $('#picks').textContent='收藏 '+saved.size;$('#picks').classList.toggle('on',picks);
  $('#empty').hidden=!!visible.length;
- cards.innerHTML=visible.map((f,i)=>'<article><button class="art" data-show="'+f.id+'"><span class="photo"><img loading="'+(i<8?'eager':'lazy')+'" src="'+thumb(f)+'" alt="'+f.t+' '+f.id+' '+variant(f)+'"></span><span class="cap"><b>'+f.t+'</b><code>'+f.id+'</code></span><span class="tags">'+(f.action?[f.action,...f.tags]:f.tags).join('<i>·</i>')+'</span></button><button class="save '+(saved.has(f.id)?'on':'')+'" aria-label="收藏 '+f.id+'" aria-pressed="'+saved.has(f.id)+'" data-save="'+f.id+'">'+mark+'</button></article>').join('');
+ cards.innerHTML=visible.map((f,i)=>'<article><button class="art" data-show="'+f.id+'"><span class="photo"><img loading="'+(i<8?'eager':'lazy')+'" src="'+thumb(f)+'" alt="'+f.t+' '+f.id+' '+variant(f)+'"></span><span class="cap"><b>'+f.t+'</b><code>'+f.id+'</code></span><span class="tags">'+labels(f).join('<i>·</i>')+'</span></button><button class="save '+(saved.has(f.id)?'on':'')+'" aria-label="收藏 '+f.id+'" aria-pressed="'+saved.has(f.id)+'" data-save="'+f.id+'">'+mark+'</button></article>').join('');
 }
 function url(id,ids=shared,series=chosen){
  const q=['view='+mode];
  if(ids.size)q.push('s='+[...ids].join(','));
+ else if(collection==='seedance'&&id&&byId.get(id)?.id.startsWith('SD-'))q.push('set=seedance');
  else if(collection&&series===chosen)q.push('set='+collection);
  else if(series==='导演思维')q.push('set=director');
  return base+'?'+q.join('&')+(id?'#'+id:'');
@@ -82,7 +89,7 @@ function preview(f){
   large.src=path;
  }
  large.alt=f.t+' '+version;$('#num').textContent=f.id+'   /   '+f.g+(idx>=0?'     '+(idx+1)+' / '+visible.length:'');
- $('#title').textContent=f.t;$('#points').textContent=(f.action?[f.action,...f.tags]:f.tags).join('  ·  ');$('#detail').textContent=f.desc;
+ $('#title').textContent=f.t;$('#points').textContent=labels(f).join('  ·  ');$('#detail').textContent=f.desc;
  $('#meta').textContent=(version?version+'版   ·   ':'')+f.m+'   ·   '+f.w+' × '+f.h;
  $('#download').href=$('#open').href=path;
  $('#download').textContent=version?'下载'+version+'版':'下载原图';
