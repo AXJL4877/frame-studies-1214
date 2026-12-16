@@ -6,12 +6,13 @@ const query=new URLSearchParams(location.search);
 let shared=new Set((query.get('s')||'').split(',').filter(id=>byId.has(id)));
 let mode=query.get('view')==='clean'?'clean':'type';
 if(!shared.size && query.get('set')==='director' && (!location.hash||byId.get(location.hash.slice(1))?.typeUrl))chosen='导演思维';
-const collections={material:'材质拼贴',collage:'选框拼贴',flat:'平涂拼贴',paint:'双城拼贴',arc:'双城原系列',select:'主选',more:'候选'};
+const collections={seedance:'Seedance 2.6',material:'材质拼贴',collage:'选框拼贴',flat:'平涂拼贴',paint:'双城拼贴',arc:'双城原系列',select:'主选',more:'候选'};
 const collagePrefixes={material:'MAT-',collage:'MIX-',flat:'MIX-F',paint:'MIX-D'};
 let collection=Object.hasOwn(collections,query.get('set'))?query.get('set'):'';
 if(shared.size)collection='';
 function matches(f,c){
  if(!c)return true;
+ if(c==='seedance')return f.id.startsWith('SD-');
  if(collagePrefixes[c])return f.id.startsWith(collagePrefixes[c]);
  return f.id.startsWith('ARC-')&&(c==='arc'||(c==='select')===f.pick);
 }
@@ -52,7 +53,8 @@ function render(){
  const g=$('#group').value,m=$('#model').value;
  visible=frames.filter(f=>matches(f,collection)&&(!shared.size||shared.has(f.id))&&(!picks||saved.has(f.id))&&(!chosen||f.tags.includes(chosen))&&(!g||g===f.g)&&(!m||m===f.m));
  syncMode();
- $('h1').innerHTML=(collection==='material'?'材质拼贴':collagePrefixes[collection]?'KLING 4.5 拼贴':collection||chosen==='导演思维'?'导演思维':'镜头与故事')+'<span>.</span>';
+ cards.classList.toggle('landscape',visible.length>0&&visible.every(f=>f.w>f.h));
+ $('h1').innerHTML=(collection==='seedance'?'Seedance 2.6':collection==='material'?'材质拼贴':collagePrefixes[collection]?'KLING 4.5 拼贴':collection||chosen==='导演思维'?'导演思维':'镜头与故事')+'<span>.</span>';
  $('#counter').textContent=(shared.size?'分享选片 · ':'')+visible.length+' / '+frames.length;
  $('#reset').textContent=shared.size?'查看全集':'重置筛选';
  for(let b of $('#filters').children)b.setAttribute('aria-pressed',!collection&&b.value===chosen);
