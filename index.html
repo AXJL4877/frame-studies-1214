@@ -44,6 +44,8 @@ body:has(dialog[open]){overflow:hidden}dialog{background:#161715;padding:0;borde
 #cards.landscape{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1020px){#cards.landscape{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){#cards.landscape{grid-template-columns:1fr}}
+.art[data-show="SD-18"] .photo{aspect-ratio:1}
+@media(min-width:641px){#cards.landscape article:has(.art[data-show="SD-18"]){grid-row:span 2}}
 </style></head>
 <body><header><div class="brand"><span class="symbol"><i></i><i></i><i></i></span>Frame Studies</div><div><button id="picks">收藏 0</button><button id="share">分享选片 ↗</button></div></header>
 <main><div class="intro"><h1>镜头与故事<span>.</span></h1><div class="tools"><span id="counter"></span><div class="version" id="gridMode" role="group" aria-label="列表版本"><button data-mode="type" aria-pressed="true">有字</button><button data-mode="clean" aria-pressed="false">无字</button></div></div></div>
@@ -52,4 +54,4 @@ body:has(dialog[open]){overflow:hidden}dialog{background:#161715;padding:0;borde
 <footer><span>标签为创意表达方向。收藏保存在当前浏览器。</span><button onclick="window.scrollTo(0,0)">回到顶部 ↑</button></footer>
 <dialog id="viewer" aria-labelledby="title"><div class="stage"><div class="canvas"><button class="prev" aria-label="上一张">‹</button><img id="large" alt=""><button class="next" aria-label="下一张">›</button></div>
 <aside><button aria-label="关闭" id="close">×</button><code id="num"></code><h2 id="title"></h2><div class="version" id="largeMode" role="group" aria-label="大图版本"><button data-mode="type" aria-pressed="true">有字</button><button data-mode="clean" aria-pressed="false">无字</button></div><div id="points"></div><p id="detail"></p><div id="meta"></div><div class="actions"><a id="download" download>下载原图</a><a id="open" target="_blank" rel="noopener">原图 ↗</a><button id="star">收藏</button><button id="one">复制链接</button></div></aside></div></dialog>
-<div id="msg" role="status" hidden></div><script src="catalog.js"></script><script src="notes.js"></script><script src="director.js?v=arc48f"></script><script src="collage.js?v=mix16"></script><script src="materials.js?v=mat16"></script><script src="seedance.js?v=all17"></script><script src="app.js?v=frost02"></script></body></html>
+<div id="msg" role="status" hidden></div><script src="catalog.js"></script><script src="notes.js"></script><script src="director.js?v=arc48f"></script><script src="collage.js?v=mix16"></script><script src="materials.js?v=mat16"></script><script src="seedance.js?v=snow18"></script><script src="app.js?v=snow18"></script></body></html>

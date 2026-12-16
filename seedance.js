@@ -31,5 +31,6 @@
   const [t,action,desc]=scenes[1];
   photos.splice(2,0,{...photos[1],id:'SD-17',t,action,desc,imageKey:'sd-02',
     url:'img/sd-02.png',typeUrl:'img/sd-02-type.png'});
+  photos.unshift({id:'SD-18',t:'雪晶雾窗',action:'Seedance2.6',desc:'白色雪晶沿着手写笔画铺开，窗边的霜花勾出发顶和指尖。',g:'雾窗 · 最终稿',tags:['方版'],m:'MJ + Nano · 后期',w:3840,h:3840,url:'img/sd-18.png',typeUrl:'img/sd-18-type.png'});
   frames.unshift(...photos);
 }

@@ -56,7 +56,7 @@ function render(){
  const g=$('#group').value,m=$('#model').value;
  visible=frames.filter(f=>matches(f,collection)&&(!shared.size||shared.has(f.id))&&(!picks||saved.has(f.id))&&(!chosen||f.tags.includes(chosen))&&(!g||g===f.g)&&(!m||m===f.m));
  syncMode();
- cards.classList.toggle('landscape',visible.length>0&&visible.every(f=>f.w>f.h));
+ cards.classList.toggle('landscape',visible.length>0&&visible.every(f=>f.w>=f.h));
  $('h1').innerHTML=(collection==='seedance'?'Seedance 2.6':collection==='material'?'材质拼贴':collagePrefixes[collection]?'KLING 4.5 拼贴':collection||chosen==='导演思维'?'导演思维':'镜头与故事')+'<span>.</span>';
  $('#counter').textContent=(shared.size?'分享选片 · ':'')+visible.length+' / '+frames.length;
  $('#reset').textContent=shared.size?'查看全集':'重置筛选';
