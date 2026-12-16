@@ -22,7 +22,9 @@
     const [stage,m,w,h,ext]=editions[i<4?0:i<8?1:2];
     const [t,action,desc]=scenes[i<8?i%4:i-4];
     const id='SD-'+String(i+1).padStart(2,'0');
-    const typeUrl='img/'+id.toLowerCase()+'-type.'+ext;
+    const imageKey=id.toLowerCase()+(i===1?'-frost':'');
+    const typeUrl='img/'+imageKey+'-type.'+ext;
+    if(i===1)return {id,t:'侧脸冰霜',action,desc:'指尖贴着数字的起笔处，细碎的白霜在雾玻璃上勾出 2.6 的轮廓。',typeUrl,imageKey,g:'雾窗 · '+stage,tags:[stage],m,w,h,url:'img/'+imageKey+'.'+ext};
     return {id,t,action,desc,typeUrl,g:'雾窗 · '+stage,tags:[stage],m,w,h,url:'img/'+id.toLowerCase()+'.'+ext};
   });
   frames.unshift(...photos);

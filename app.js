@@ -19,7 +19,7 @@ function matches(f,c){
 if(location.hash && byId.has(location.hash.slice(1)) && !matches(byId.get(location.hash.slice(1)),collection))collection='';
 const titled=f=>mode==='type'&&!!f.typeUrl;
 const asset=f=>titled(f)?f.typeUrl:f.url;
-const thumb=f=>'sm/'+f.id.toLowerCase()+(titled(f)?'-type':'')+'.webp';
+const thumb=f=>'sm/'+(f.imageKey||f.id.toLowerCase())+(titled(f)?'-type':'')+'.webp';
 const variant=f=>f.typeUrl?(titled(f)?'有字':'无字'):'';
 const labels=f=>f.id.startsWith('SD-')?[f.action,f.tags[0],titled(f)?'有字海报':'无字底图']:(f.action?[f.action,...f.tags]:f.tags);
 const base=location.origin+location.pathname;
