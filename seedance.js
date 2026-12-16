@@ -22,7 +22,7 @@
     const [stage,m,w,h,ext]=editions[i<4?0:i<8?1:2];
     const [t,action,desc]=scenes[i<8?i%4:i-4];
     const id='SD-'+String(i+1).padStart(2,'0');
-    const typeUrl=i<4?'img/'+id.toLowerCase()+'-type.png':undefined;
+    const typeUrl='img/'+id.toLowerCase()+'-type.'+ext;
     return {id,t,action,desc,typeUrl,g:'雾窗 · '+stage,tags:[stage],m,w,h,url:'img/'+id.toLowerCase()+'.'+ext};
   });
   frames.unshift(...photos);
